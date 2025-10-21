@@ -1,0 +1,424 @@
+import { TrendingUp, TrendingDown, Users, UserPlus, UserMinus, Building2, UserCheck, FileText, Eye, Briefcase, MessageSquare, Calendar, BarChart3, Zap, Car, Phone } from 'lucide-react';
+import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell, Treemap } from 'recharts';
+import { useState } from 'react';
+
+function KPICard({ title, value, change, icon: Icon }) {
+  const isPositive = change >= 0;
+  const trendIcon = isPositive ? 
+    <TrendingUp className="w-5 h-5 text-green-500" /> :
+    <TrendingDown className="w-5 h-5 text-red-500" />;
+  
+  const badgeColors = isPositive ?
+    'bg-green-100 text-green-800' :
+    'bg-red-100 text-red-800';
+
+  return (
+    <div className="p-6 bg-white rounded-lg shadow-md border border-gray-200 flex-1">
+      <div className="flex items-start justify-between mb-4">
+        <div className="flex items-center gap-2">
+          {Icon && <Icon className="w-5 h-5 text-blue-500" />}
+          <h3 className="text-gray-600 text-sm font-medium">{title}</h3>
+        </div>
+        {trendIcon}
+      </div>
+      
+      <div className="mb-2">
+        <p className="text-3xl font-bold text-gray-900">{value}</p>
+      </div>
+      
+      <div className="flex items-center gap-2">
+        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium ${badgeColors}`}>
+          {change >= 0 ? '+' : ''}{change}
+        </span>
+        <span className="text-gray-500 text-sm">vs vorige periode</span>
+      </div>
+    </div>
+  );
+}
+
+export default function Dashboard() {
+  const [startDate, setStartDate] = useState('2025-01-01');
+  const [endDate, setEndDate] = useState('2025-03-07');
+  const [currentPage, setCurrentPage] = useState('overview');
+  const [niche, setNiche] = useState('');
+  const [manager, setManager] = useState('');
+  const [kantoor, setKantoor] = useState('');
+
+  const weeklyData = [
+    { week: 'W1', actieve: 520, starters: 18, stoppers: 12 },
+    { week: 'W2', actieve: 530, starters: 22, stoppers: 10 },
+    { week: 'W3', actieve: 535, starters: 20, stoppers: 15 },
+    { week: 'W4', actieve: 540, starters: 19, stoppers: 14 },
+    { week: 'W5', actieve: 545, starters: 21, stoppers: 16 },
+    { week: 'W6', actieve: 548, starters: 23, stoppers: 20 },
+    { week: 'W7', actieve: 550, starters: 25, stoppers: 23 },
+    { week: 'W8', actieve: 555, starters: 27, stoppers: 22 },
+    { week: 'W9', actieve: 558, starters: 24, stoppers: 19 },
+    { week: 'W10', actieve: 561, starters: 25, stoppers: 17 }
+  ];
+
+  const weeklyCustomerData = [
+    { week: 'W1', actieveKlanten: 410, nieuweKlanten: 28, stopgezet: 12 },
+    { week: 'W2', actieveKlanten: 418, nieuweKlanten: 32, stopgezet: 10 },
+    { week: 'W3', actieveKlanten: 425, nieuweKlanten: 30, stopgezet: 13 },
+    { week: 'W4', actieveKlanten: 430, nieuweKlanten: 29, stopgezet: 12 },
+    { week: 'W5', actieveKlanten: 435, nieuweKlanten: 35, stopgezet: 14 },
+    { week: 'W6', actieveKlanten: 440, nieuweKlanten: 37, stopgezet: 11 },
+    { week: 'W7', actieveKlanten: 443, nieuweKlanten: 36, stopgezet: 10 },
+    { week: 'W8', actieveKlanten: 446, nieuweKlanten: 38, stopgezet: 8 },
+    { week: 'W9', actieveKlanten: 448, nieuweKlanten: 39, stopgezet: 9 },
+    { week: 'W10', actieveKlanten: 450, nieuweKlanten: 38, stopgezet: 9 }
+  ];
+
+  const weeklyFunnelData = [
+    { week: 'W1', inschrijvingen: 280, screenings: 142, voorstellingen: 185, selectiegesprekken: 65, starters: 22 },
+    { week: 'W2', inschrijvingen: 288, screenings: 146, voorstellingen: 190, selectiegesprekken: 66, starters: 23 },
+    { week: 'W3', inschrijvingen: 292, screenings: 149, voorstellingen: 193, selectiegesprekken: 67, starters: 23 },
+    { week: 'W4', inschrijvingen: 298, screenings: 151, voorstellingen: 195, selectiegesprekken: 68, starters: 24 },
+    { week: 'W5', inschrijvingen: 301, screenings: 153, voorstellingen: 197, selectiegesprekken: 69, starters: 24 },
+    { week: 'W6', inschrijvingen: 302, screenings: 154, voorstellingen: 198, selectiegesprekken: 69, starters: 25 },
+    { week: 'W7', inschrijvingen: 303, screenings: 155, voorstellingen: 199, selectiegesprekken: 70, starters: 25 },
+    { week: 'W8', inschrijvingen: 304, screenings: 155, voorstellingen: 200, selectiegesprekken: 70, starters: 25 },
+    { week: 'W9', inschrijvingen: 305, screenings: 156, voorstellingen: 200, selectiegesprekken: 70, starters: 25 },
+    { week: 'W10', inschrijvingen: 305, screenings: 156, voorstellingen: 200, selectiegesprekken: 70, starters: 25 }
+  ];
+
+  const weeklyConversionData = [
+    { week: 'W1', instroom: 0.79, voorstelling: 12.4, selectiegesprek: 33.8, quickConversion: 2.4, slowConversion: 1.2 },
+    { week: 'W2', instroom: 0.80, voorstelling: 12.1, selectiegesprek: 34.8, quickConversion: 2.5, slowConversion: 1.3 },
+    { week: 'W3', instroom: 0.79, voorstelling: 11.9, selectiegesprek: 34.3, quickConversion: 2.4, slowConversion: 1.2 },
+    { week: 'W4', instroom: 0.81, voorstelling: 12.3, selectiegesprek: 35.3, quickConversion: 2.6, slowConversion: 1.4 },
+    { week: 'W5', instroom: 0.80, voorstelling: 12.2, selectiegesprek: 34.8, quickConversion: 2.5, slowConversion: 1.3 },
+    { week: 'W6', instroom: 0.83, voorstelling: 12.6, selectiegesprek: 36.2, quickConversion: 2.8, slowConversion: 1.5 },
+    { week: 'W7', instroom: 0.82, voorstelling: 12.6, selectiegesprek: 35.7, quickConversion: 2.7, slowConversion: 1.4 },
+    { week: 'W8', instroom: 0.82, voorstelling: 12.5, selectiegesprek: 35.7, quickConversion: 2.7, slowConversion: 1.4 },
+    { week: 'W9', instroom: 0.82, voorstelling: 12.5, selectiegesprek: 35.7, quickConversion: 2.8, slowConversion: 1.5 },
+    { week: 'W10', instroom: 0.82, voorstelling: 12.5, selectiegesprek: 35.7, quickConversion: 2.8, slowConversion: 1.5 }
+  ];
+
+  const weeklyMatchingMetricsData = [
+    { week: 'W1', actieveVacatures: 78, kandidatenRunning: 132, vacaturKandidaat: 215, bedrijfKandidaat: 160, kandidaatBedrijf: 145, kandidaatVacature: 172 },
+    { week: 'W2', actieveVacatures: 81, kandidatenRunning: 138, vacaturKandidaat: 222, bedrijfKandidaat: 165, kandidaatBedrijf: 150, kandidaatVacature: 180 },
+    { week: 'W3', actieveVacatures: 84, kandidatenRunning: 142, vacaturKandidaat: 228, bedrijfKandidaat: 170, kandidaatBedrijf: 155, kandidaatVacature: 186 },
+    { week: 'W4', actieveVacatures: 86, kandidatenRunning: 146, vacaturKandidaat: 233, bedrijfKandidaat: 174, kandidaatBedrijf: 159, kandidaatVacature: 191 },
+    { week: 'W5', actieveVacatures: 88, kandidatenRunning: 150, vacaturKandidaat: 238, bedrijfKandidaat: 177, kandidaatBedrijf: 162, kandidaatVacature: 195 },
+    { week: 'W6', actieveVacatures: 89, kandidatenRunning: 152, vacaturKandidaat: 241, bedrijfKandidaat: 179, kandidaatBedrijf: 164, kandidaatVacature: 198 },
+    { week: 'W7', actieveVacatures: 90, kandidatenRunning: 153, vacaturKandidaat: 243, bedrijfKandidaat: 181, kandidaatBedrijf: 165, kandidaatVacature: 199 },
+    { week: 'W8', actieveVacatures: 91, kandidatenRunning: 154, vacaturKandidaat: 245, bedrijfKandidaat: 182, kandidaatBedrijf: 166, kandidaatVacature: 200 },
+    { week: 'W9', actieveVacatures: 91, kandidatenRunning: 155, vacaturKandidaat: 246, bedrijfKandidaat: 183, kandidaatBedrijf: 166, kandidaatVacature: 201 },
+    { week: 'W10', actieveVacatures: 92, kandidatenRunning: 156, vacaturKandidaat: 248, bedrijfKandidaat: 184, kandidaatBedrijf: 167, kandidaatVacature: 201 }
+  ];
+
+  const weeklyContractDurationData = [
+    { week: 'W1', gemiddeldeDuur: 42 },
+    { week: 'W2', gemiddeldeDuur: 43 },
+    { week: 'W3', gemiddeldeDuur: 43 },
+    { week: 'W4', gemiddeldeDuur: 44 },
+    { week: 'W5', gemiddeldeDuur: 44 },
+    { week: 'W6', gemiddeldeDuur: 45 },
+    { week: 'W7', gemiddeldeDuur: 45 },
+    { week: 'W8', gemiddeldeDuur: 45 },
+    { week: 'W9', gemiddeldeDuur: 45 },
+    { week: 'W10', gemiddeldeDuur: 45 }
+  ];
+
+  const contractDurationBuckets = [
+    { name: '0-30 dagen', aantal: 101, percentage: 18, color: '#3b82f6' },
+    { name: '31-60 dagen', aantal: 196, percentage: 35, color: '#6ee7b7' },
+    { name: '61-90 dagen', aantal: 157, percentage: 28, color: '#fbbf24' },
+    { name: '91-180 dagen', aantal: 84, percentage: 15, color: '#f87171' },
+    { name: '180+ dagen', aantal: 23, percentage: 4, color: '#a78bfa' }
+  ];
+
+  const kantoorenData = [
+    { kantoor: 'JF001 - Roeselare Industry', actieveUitzendkrachten: 189, actieveKlanten: 142, gemiddeldeDuur: 47 },
+    { kantoor: 'JF002 - Brugge Industry', actieveUitzendkrachten: 215, actieveKlanten: 168, gemiddeldeDuur: 44 },
+    { kantoor: 'JF003 - Ieper Industry', actieveUitzendkrachten: 157, actieveKlanten: 140, gemiddeldeDuur: 45 }
+  ];
+
+  const leeftijdData = [
+    { name: '18-25', aantal: 78 },
+    { name: '26-35', aantal: 167 },
+    { name: '36-45', aantal: 156 },
+    { name: '46-55', aantal: 112 },
+    { name: '55+', aantal: 48 }
+  ];
+
+  const geslachtData = [
+    { name: 'Man', value: 312, color: '#3b82f6' },
+    { name: 'Vrouw', value: 249, color: '#ec4899' }
+  ];
+
+  const nationaliteitData = [
+    { name: 'Belg', value: 278, color: '#3b82f6' },
+    { name: 'Pools', value: 98, color: '#6ee7b7' },
+    { name: 'Roemeens', value: 87, color: '#fbbf24' },
+    { name: 'Bulgaars', value: 52, color: '#f87171' },
+    { name: 'Frans', value: 28, color: '#a78bfa' },
+    { name: 'Litouws', value: 18, color: '#8b5cf6' },
+    { name: 'Tsjechisch', value: 14, color: '#06b6d4' },
+    { name: 'Slovaaks', value: 12, color: '#ec4899' },
+    { name: 'Hongaars', value: 10, color: '#f59e0b' },
+    { name: 'Portugees', value: 9, color: '#10b981' },
+    { name: 'Spaans', value: 8, color: '#6366f1' },
+    { name: 'Duits', value: 7, color: '#ef4444' },
+    { name: 'Italiaans', value: 6, color: '#14b8a6' },
+    { name: 'Grieks', value: 5, color: '#f97316' },
+    { name: 'Turks', value: 4, color: '#84cc16' },
+    { name: 'Vietnamees', value: 3, color: '#0ea5e9' },
+    { name: 'Chinees', value: 2, color: '#d946ef' }
+  ];
+
+  const klantensectorData = [
+    { name: 'Logistiek & Vervoer', value: 48, color: '#3b82f6' },
+    { name: 'Productie & Industrie', value: 62, color: '#6ee7b7' },
+    { name: 'Voeding & Dranken', value: 35, color: '#fbbf24' },
+    { name: 'Horeca & Toerisme', value: 28, color: '#f87171' },
+    { name: 'Retail & Handel', value: 42, color: '#a78bfa' },
+    { name: 'Gezondheidszorg', value: 31, color: '#8b5cf6' },
+    { name: 'Financiën', value: 22, color: '#06b6d4' },
+    { name: 'IT & Technologie', value: 18, color: '#ec4899' },
+    { name: 'Constructie', value: 25, color: '#f59e0b' },
+    { name: 'Overig', value: 88, color: '#10b981' }
+  ];
+
+  const klanteLijst = [
+    { naam: 'DHL Logistics', uitzendkrachten: 42 },
+    { naam: 'Nestle Belgium', uitzendkrachten: 38 },
+    { naam: 'Amazon Fulfilment', uitzendkrachten: 35 },
+    { naam: 'Decathlon Belgium', uitzendkrachten: 28 },
+    { naam: 'Carrefour', uitzendkrachten: 26 },
+    { naam: 'AB InBev', uitzendkrachten: 24 },
+    { naam: 'Volvo Cars', uitzendkrachten: 22 },
+    { naam: 'Sanofi', uitzendkrachten: 19 },
+    { naam: 'BNP Paribas', uitzendkrachten: 17 },
+    { naam: 'Overige klanten', uitzendkrachten: 310 }
+  ];
+
+  const paritaireComiteData = [
+    { name: 'PC 100 - Horeca', value: 85, color: '#3b82f6' },
+    { name: 'PC 101 - Bouw', value: 62, color: '#6ee7b7' },
+    { name: 'PC 132 - Vervoer', value: 98, color: '#fbbf24' },
+    { name: 'PC 133 - Logistiek', value: 115, color: '#f87171' },
+    { name: 'PC 140 - Voeding', value: 72, color: '#a78bfa' },
+    { name: 'PC 200 - Kleinhandel', value: 85, color: '#8b5cf6' },
+    { name: 'PC 300 - Financiën', value: 42, color: '#06b6d4' },
+    { name: 'Overig', value: 92, color: '#84cc16' }
+  ];
+
+  return (
+    <div className="w-full bg-gray-50 min-h-screen">
+      <div className="w-full bg-white border-b border-gray-200 px-4 py-6">
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-3xl font-bold text-gray-900">Overzicht selectie activiteiten</h1>
+          <p className="text-sm text-gray-500 mt-1">Dashboard KPI's en inzichten</p>
+        </div>
+      </div>
+
+      <div className="w-full bg-white border-b border-gray-200 px-4 py-4">
+        <div className="max-w-7xl mx-auto flex items-center gap-4">
+          <label className="text-sm font-medium text-gray-700">From:</label>
+          <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+          <label className="text-sm font-medium text-gray-700">To:</label>
+          <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+          
+          <label className="text-sm font-medium text-gray-700 ml-4">Niche:</label>
+          <select value={niche} onChange={(e) => setNiche(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+            <option value="">-- Selecteer --</option>
+            <option>Industry</option>
+            <option>Construct</option>
+            <option>White & Moore</option>
+          </select>
+          
+          <label className="text-sm font-medium text-gray-700 ml-4">Manager:</label>
+          <select value={manager} onChange={(e) => setManager(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+            <option value="">-- Selecteer --</option>
+            <option>Justine Vanhoo</option>
+            <option>Janne Bouckenooghe</option>
+            <option>Annelies Deroo</option>
+          </select>
+          
+          <label className="text-sm font-medium text-gray-700 ml-4">Kantoor:</label>
+          <select value={kantoor} onChange={(e) => setKantoor(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+            <option value="">-- Selecteer --</option>
+            <option>JF001</option>
+            <option>JF002</option>
+            <option>JF003</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="w-full bg-white border-b border-gray-200 px-4 py-3">
+        <div className="max-w-7xl mx-auto flex gap-4">
+          <button onClick={() => setCurrentPage('overview')} className={`px-4 py-2 text-sm font-medium rounded-lg ${currentPage === 'overview' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>Overzicht</button>
+          <button onClick={() => setCurrentPage('conversies')} className={`px-4 py-2 text-sm font-medium rounded-lg ${currentPage === 'conversies' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>Conversies</button>
+          <button onClick={() => setCurrentPage('matching')} className={`px-4 py-2 text-sm font-medium rounded-lg ${currentPage === 'matching' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>Matching</button>
+          <button onClick={() => setCurrentPage('contractduur')} className={`px-4 py-2 text-sm font-medium rounded-lg ${currentPage === 'contractduur' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>Contractduur</button>
+          <button onClick={() => setCurrentPage('demografie')} className={`px-4 py-2 text-sm font-medium rounded-lg ${currentPage === 'demografie' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>Uitzendkrachten</button>
+          <button onClick={() => setCurrentPage('klanten')} className={`px-4 py-2 text-sm font-medium rounded-lg ${currentPage === 'klanten' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>Klanten</button>
+        </div>
+      </div>
+
+      {currentPage === 'overview' && (
+        <>
+          <div className="flex gap-4 p-4 max-w-7xl mx-auto">
+            <KPICard title="Actieve uitzendkrachten" value="561" change="12" icon={Users} />
+            <KPICard title="Starters" value="25" change="3" icon={UserPlus} />
+            <KPICard title="Stoppers" value="17" change="-4" icon={UserMinus} />
+          </div>
+
+          <div className="max-w-7xl mx-auto p-4 flex gap-4">
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6 flex-1"><h2 className="text-lg font-semibold text-gray-900 mb-4">Actieve Uitzendkrachten</h2><ResponsiveContainer width="100%" height={300}><LineChart data={weeklyData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="week" /><YAxis hide /><Tooltip /><Line type="monotone" dataKey="actieve" stroke="#3b82f6" strokeWidth={2} dot={{ fill: '#3b82f6' }} label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /></LineChart></ResponsiveContainer></div>
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6 flex-1"><h2 className="text-lg font-semibold text-gray-900 mb-4">Starters vs Stoppers</h2><ResponsiveContainer width="100%" height={300}><BarChart data={weeklyData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="week" /><YAxis hide /><Tooltip /><Legend /><Bar dataKey="starters" fill="#6ee7b7" name="Starters" label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /><Bar dataKey="stoppers" fill="#fca5a5" name="Stoppers" label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /></BarChart></ResponsiveContainer></div>
+          </div>
+
+          <div className="flex gap-4 p-4 max-w-7xl mx-auto">
+            <KPICard title="Actieve klanten" value="450" change="28" icon={Building2} />
+            <KPICard title="Nieuwe klanten" value="38" change="12" icon={UserCheck} />
+            <KPICard title="Klanten met stopgezette tewerkstelling" value="9" change="-5" icon={UserMinus} />
+          </div>
+
+          <div className="max-w-7xl mx-auto p-4 flex gap-4">
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6 flex-1"><h2 className="text-lg font-semibold text-gray-900 mb-4">Actieve Klanten</h2><ResponsiveContainer width="100%" height={300}><LineChart data={weeklyCustomerData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="week" /><YAxis hide /><Tooltip /><Line type="monotone" dataKey="actieveKlanten" stroke="#3b82f6" strokeWidth={2} dot={{ fill: '#3b82f6' }} label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /></LineChart></ResponsiveContainer></div>
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6 flex-1"><h2 className="text-lg font-semibold text-gray-900 mb-4">Nieuwe Klanten vs Stopgezette Tewerkstelling</h2><ResponsiveContainer width="100%" height={300}><BarChart data={weeklyCustomerData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="week" /><YAxis hide /><Tooltip /><Legend /><Bar dataKey="nieuweKlanten" fill="#6ee7b7" name="Nieuwe Klanten" label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /><Bar dataKey="stopgezet" fill="#fca5a5" name="Stopgezette Tewerkstelling" label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /></BarChart></ResponsiveContainer></div>
+          </div>
+        </>
+      )}
+
+      {currentPage === 'conversies' && (
+        <>
+          <div className="grid grid-cols-5 gap-4 p-4 max-w-7xl mx-auto">
+            <KPICard title="Inschrijvingen" value="305" change="18" icon={FileText} />
+            <KPICard title="Screenings" value="156" change="9" icon={Eye} />
+            <KPICard title="Voorstellingen" value="200" change="12" icon={Briefcase} />
+            <KPICard title="Selectiegesprekken" value="70" change="5" icon={MessageSquare} />
+            <KPICard title="Starters" value="25" change="3" icon={UserPlus} />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 p-4 max-w-7xl mx-auto">
+            <KPICard title="Bezoeken" value="142" change="8" icon={Car} />
+            <KPICard title="Calls" value="89" change="11" icon={Phone} />
+          </div>
+
+          <div className="grid grid-cols-3 gap-4 p-4 max-w-7xl mx-auto">
+            <KPICard title="Starters / Instroom" value="2" change="-0.5" icon={BarChart3} />
+            <KPICard title="Starters / Voorstellingen" value="13" change="-1" icon={BarChart3} />
+            <KPICard title="Starters / Selectiegesprekken" value="21" change="-2" icon={BarChart3} />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 p-4 max-w-7xl mx-auto">
+            <KPICard title="Rolling Quick Conversion Rate (30 dagen)" value="2.8%" change="0.2" icon={TrendingUp} />
+            <KPICard title="Rolling Slow Conversion Rate (>30 dagen)" value="1.5%" change="0.1" icon={Zap} />
+          </div>
+
+          <div className="max-w-7xl mx-auto p-4">
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6"><h2 className="text-lg font-semibold text-gray-900 mb-4">Rolling Conversion Rates - Evolutie</h2><ResponsiveContainer width="100%" height={300}><LineChart data={weeklyConversionData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="week" /><YAxis hide /><Tooltip /><Legend /><Line type="monotone" dataKey="quickConversion" stroke="#10b981" strokeWidth={2} dot={{ fill: '#10b981' }} name="Quick Conversion Rate %" label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /><Line type="monotone" dataKey="slowConversion" stroke="#ef4444" strokeWidth={2} dot={{ fill: '#ef4444' }} name="Slow Conversion Rate %" /></LineChart></ResponsiveContainer></div>
+          </div>
+
+          <div className="max-w-7xl mx-auto p-4 grid grid-cols-2 gap-4">
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6"><h2 className="text-lg font-semibold text-gray-900 mb-4">Inschrijvingen</h2><ResponsiveContainer width="100%" height={250}><BarChart data={weeklyFunnelData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="week" /><YAxis hide /><Tooltip /><Bar dataKey="inschrijvingen" fill="#3b82f6" label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /></BarChart></ResponsiveContainer></div>
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6"><h2 className="text-lg font-semibold text-gray-900 mb-4">Screenings</h2><ResponsiveContainer width="100%" height={250}><BarChart data={weeklyFunnelData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="week" /><YAxis hide /><Tooltip /><Bar dataKey="screenings" fill="#6ee7b7" label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /></BarChart></ResponsiveContainer></div>
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6"><h2 className="text-lg font-semibold text-gray-900 mb-4">Voorstellingen</h2><ResponsiveContainer width="100%" height={250}><BarChart data={weeklyFunnelData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="week" /><YAxis hide /><Tooltip /><Bar dataKey="voorstellingen" fill="#fbbf24" label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /></BarChart></ResponsiveContainer></div>
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6"><h2 className="text-lg font-semibold text-gray-900 mb-4">Selectiegesprekken</h2><ResponsiveContainer width="100%" height={250}><BarChart data={weeklyFunnelData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="week" /><YAxis hide /><Tooltip /><Bar dataKey="selectiegesprekken" fill="#f87171" label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /></BarChart></ResponsiveContainer></div>
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6"><h2 className="text-lg font-semibold text-gray-900 mb-4">Starters</h2><ResponsiveContainer width="100%" height={250}><BarChart data={weeklyFunnelData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="week" /><YAxis hide /><Tooltip /><Bar dataKey="starters" fill="#a78bfa" label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /></BarChart></ResponsiveContainer></div>
+          </div>
+        </>
+      )}
+
+      {currentPage === 'matching' && (
+        <>
+          <div className="grid grid-cols-2 gap-4 p-4 max-w-7xl mx-auto">
+            <KPICard title="Actieve vacatures" value="92" change="8" icon={Briefcase} />
+            <KPICard title="Kandidaten in de running" value="156" change="12" icon={Users} />
+          </div>
+
+          <div className="max-w-7xl mx-auto px-4 py-4"><h2 className="text-2xl font-bold text-gray-900">Matching</h2></div>
+
+          <div className="grid grid-cols-4 gap-4 p-4 max-w-7xl mx-auto">
+            <KPICard title="Vacature naar kandidaat" value="248" change="15" icon={Briefcase} />
+            <KPICard title="Bedrijf naar kandidaat" value="184" change="10" icon={Building2} />
+            <KPICard title="Kandidaat naar bedrijf" value="167" change="9" icon={Users} />
+            <KPICard title="Kandidaat naar vacature" value="201" change="12" icon={UserCheck} />
+          </div>
+
+          <div className="max-w-7xl mx-auto p-4 grid grid-cols-3 gap-4">
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6"><h2 className="text-lg font-semibold text-gray-900 mb-4">Actieve vacatures</h2><ResponsiveContainer width="100%" height={250}><BarChart data={weeklyMatchingMetricsData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="week" /><YAxis hide /><Tooltip /><Bar dataKey="actieveVacatures" fill="#3b82f6" label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /></BarChart></ResponsiveContainer></div>
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6"><h2 className="text-lg font-semibold text-gray-900 mb-4">Kandidaten in de running</h2><ResponsiveContainer width="100%" height={250}><BarChart data={weeklyMatchingMetricsData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="week" /><YAxis hide /><Tooltip /><Bar dataKey="kandidatenRunning" fill="#6ee7b7" label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /></BarChart></ResponsiveContainer></div>
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6"><h2 className="text-lg font-semibold text-gray-900 mb-4">Vacature naar kandidaat</h2><ResponsiveContainer width="100%" height={250}><BarChart data={weeklyMatchingMetricsData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="week" /><YAxis hide /><Tooltip /><Bar dataKey="vacaturKandidaat" fill="#fbbf24" label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /></BarChart></ResponsiveContainer></div>
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6"><h2 className="text-lg font-semibold text-gray-900 mb-4">Bedrijf naar kandidaat</h2><ResponsiveContainer width="100%" height={250}><BarChart data={weeklyMatchingMetricsData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="week" /><YAxis hide /><Tooltip /><Bar dataKey="bedrijfKandidaat" fill="#f87171" label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /></BarChart></ResponsiveContainer></div>
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6"><h2 className="text-lg font-semibold text-gray-900 mb-4">Kandidaat naar bedrijf</h2><ResponsiveContainer width="100%" height={250}><BarChart data={weeklyMatchingMetricsData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="week" /><YAxis hide /><Tooltip /><Bar dataKey="kandidaatBedrijf" fill="#a78bfa" label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /></BarChart></ResponsiveContainer></div>
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6"><h2 className="text-lg font-semibold text-gray-900 mb-4">Kandidaat naar vacature</h2><ResponsiveContainer width="100%" height={250}><BarChart data={weeklyMatchingMetricsData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="week" /><YAxis hide /><Tooltip /><Bar dataKey="kandidaatVacature" fill="#ec4899" label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /></BarChart></ResponsiveContainer></div>
+          </div>
+        </>
+      )}
+
+      {currentPage === 'contractduur' && (
+        <>
+          <div className="flex gap-4 p-4 max-w-7xl mx-auto">
+            <KPICard title="Gemiddelde Contractduur" value="45" change="2" icon={Calendar} />
+          </div>
+
+          <div className="max-w-7xl mx-auto p-4 flex gap-4">
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6 flex-1"><h2 className="text-lg font-semibold text-gray-900 mb-4">Gemiddelde Contractduur - Evolutie (in dagen)</h2><ResponsiveContainer width="100%" height={300}><LineChart data={weeklyContractDurationData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="week" /><YAxis hide /><Tooltip /><Line type="monotone" dataKey="gemiddeldeDuur" stroke="#3b82f6" strokeWidth={2} dot={{ fill: '#3b82f6' }} label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /></LineChart></ResponsiveContainer></div>
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6 flex-1"><h2 className="text-lg font-semibold text-gray-900 mb-4">Verdeling Uitzendkrachten per Contractduur</h2><table className="w-full"><thead><tr className="border-b border-gray-200"><th className="text-left py-2 px-3 text-sm font-semibold text-gray-900">Contractduur</th><th className="text-right py-2 px-3 text-sm font-semibold text-gray-900">Aantal</th><th className="text-right py-2 px-3 text-sm font-semibold text-gray-900">Aandeel %</th></tr></thead><tbody>{contractDurationBuckets.map((bucket) => <tr key={bucket.name} className="border-b border-gray-100 hover:bg-gray-50"><td className="py-3 px-3 text-sm text-gray-900">{bucket.name}</td><td className="py-3 px-3 text-sm font-semibold text-gray-900 text-right">{bucket.aantal}</td><td className="py-3 px-3"><div className="flex items-center justify-end gap-2"><div className="flex-1 bg-gray-200 rounded-full h-6 overflow-hidden"><div style={{ width: `${bucket.percentage}%`, backgroundColor: bucket.color }} className="h-full rounded-full" /></div><span className="text-xs text-gray-500 w-12 text-right">{bucket.percentage}%</span></div></td></tr>)}</tbody><tfoot><tr className="border-t-2 border-gray-300 bg-gray-50"><td className="py-3 px-3 text-sm font-bold text-gray-900">Totaal</td><td className="py-3 px-3 text-sm font-bold text-gray-900 text-right">561</td><td className="py-3 px-3 text-sm font-bold text-gray-900 text-right">100%</td></tr></tfoot></table></div>
+          </div>
+
+          <div className="max-w-7xl mx-auto p-4">
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6"><h2 className="text-lg font-semibold text-gray-900 mb-4">Gemiddelde Contractduur per Kantoor</h2><table className="w-full"><thead><tr className="border-b border-gray-200"><th className="text-left py-2 px-3 text-sm font-semibold text-gray-900">Kantoor</th><th className="text-right py-2 px-3 text-sm font-semibold text-gray-900">Actieve Uitzendkrachten</th><th className="text-right py-2 px-3 text-sm font-semibold text-gray-900">Actieve Klanten</th><th className="text-right py-2 px-3 text-sm font-semibold text-gray-900">Gemiddelde Contractduur (dagen)</th></tr></thead><tbody>{kantoorenData.map((k) => <tr key={k.kantoor} className="border-b border-gray-100 hover:bg-gray-50"><td className="py-3 px-3 text-sm font-medium text-gray-900">{k.kantoor}</td><td className="py-3 px-3 text-sm text-gray-900 text-right">{k.actieveUitzendkrachten}</td><td className="py-3 px-3 text-sm text-gray-900 text-right">{k.actieveKlanten}</td><td className="py-3 px-3 text-sm font-semibold text-gray-900 text-right">{k.gemiddeldeDuur}</td></tr>)}</tbody><tfoot><tr className="border-t-2 border-gray-300 bg-gray-50"><td className="py-3 px-3 text-sm font-bold text-gray-900">Totaal</td><td className="py-3 px-3 text-sm font-bold text-gray-900 text-right">561</td><td className="py-3 px-3 text-sm font-bold text-gray-900 text-right">450</td><td className="py-3 px-3 text-sm font-bold text-gray-900 text-right">45</td></tr></tfoot></table></div>
+          </div>
+        </>
+      )}
+
+      {currentPage === 'demografie' && (
+        <>
+          <div className="w-full bg-white border-b border-gray-200 px-4 py-6">
+            <div className="max-w-7xl mx-auto">
+              <h1 className="text-3xl font-bold text-gray-900">Uitzendkrachten</h1>
+              <p className="text-sm text-gray-500 mt-1">Demografische gegevens</p>
+            </div>
+          </div>
+
+          <div className="max-w-7xl mx-auto p-4">
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6"><h2 className="text-lg font-semibold text-gray-900 mb-4">Leeftijdsverdeling</h2><ResponsiveContainer width="100%" height={300}><BarChart data={leeftijdData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" /><YAxis hide /><Tooltip /><Bar dataKey="aantal" fill="#3b82f6" label={{ position: 'top', fill: '#1f2937', fontSize: 12 }} /></BarChart></ResponsiveContainer></div>
+          </div>
+
+          <div className="max-w-7xl mx-auto p-4 flex gap-4">
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6 flex-1"><h2 className="text-lg font-semibold text-gray-900 mb-4">Geografische Verdeling (Regio's)</h2><svg viewBox="0 0 600 500" className="w-full h-auto"><circle cx="300" cy="160" r="48" fill="#dc2626" opacity="0.8" /><text x="300" y="165" textAnchor="middle" fill="white" fontSize="13" fontWeight="bold">Gent</text><text x="300" y="180" textAnchor="middle" fill="white" fontSize="11">142</text><circle cx="240" cy="140" r="44" fill="#f97316" opacity="0.8" /><text x="240" y="145" textAnchor="middle" fill="white" fontSize="13" fontWeight="bold">Brugge</text><text x="240" y="160" textAnchor="middle" fill="white" fontSize="11">118</text><circle cx="200" cy="260" r="40" fill="#f59e0b" opacity="0.8" /><text x="200" y="265" textAnchor="middle" fill="white" fontSize="12" fontWeight="bold">Kortrijk</text><text x="200" y="280" textAnchor="middle" fill="white" fontSize="11">95</text><circle cx="380" cy="240" r="28" fill="#fbbf24" opacity="0.8" /><text x="380" y="245" textAnchor="middle" fill="white" fontSize="11" fontWeight="bold">Brussel</text><text x="380" y="258" textAnchor="middle" fill="white" fontSize="10">68</text><circle cx="380" cy="100" r="26" fill="#84cc16" opacity="0.8" /><text x="380" y="105" textAnchor="middle" fill="white" fontSize="11" fontWeight="bold">Antwerpen</text><text x="380" y="118" textAnchor="middle" fill="white" fontSize="10">62</text><circle cx="450" cy="350" r="30" fill="#22c55e" opacity="0.8" /><text x="450" y="355" textAnchor="middle" fill="white" fontSize="11" fontWeight="bold">Overig</text><text x="450" y="368" textAnchor="middle" fill="white" fontSize="10">76</text></svg></div>
+
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6 flex-1"><h2 className="text-lg font-semibold text-gray-900 mb-4">Geslachtsverdeling</h2><ResponsiveContainer width="100%" height={300}><PieChart><Pie data={geslachtData} cx="50%" cy="50%" labelLine={false} label={({ name, value }) => `${name}: ${value}`} outerRadius={80} fill="#8884d8" dataKey="value">{geslachtData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}</Pie><Tooltip /></PieChart></ResponsiveContainer></div>
+          </div>
+
+          <div className="max-w-7xl mx-auto p-4">
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6"><h2 className="text-lg font-semibold text-gray-900 mb-4">Nationaliteitsverdeling</h2><ResponsiveContainer width="100%" height={350}><Treemap data={nationaliteitData} dataKey="value" stroke="#fff" fill="#8884d8" content={({ x, y, width, height, value, name, color }) => <g><rect x={x} y={y} width={width} height={height} style={{ fill: color, stroke: '#fff', strokeWidth: 2 }} /><text x={x + width / 2} y={y + height / 2 - 7} textAnchor="middle" fill="#fff" fontSize={12} fontWeight="bold">{name}</text><text x={x + width / 2} y={y + height / 2 + 10} textAnchor="middle" fill="#fff" fontSize={11}>{value}</text></g>} /></ResponsiveContainer></div>
+          </div>
+        </>
+      )}
+
+      {currentPage === 'klanten' && (
+        <>
+          <div className="w-full bg-white border-b border-gray-200 px-4 py-6">
+            <div className="max-w-7xl mx-auto">
+              <h1 className="text-3xl font-bold text-gray-900">Klanten</h1>
+              <p className="text-sm text-gray-500 mt-1">Klantenbestand analyse</p>
+            </div>
+          </div>
+
+          <div className="flex gap-4 p-4 max-w-7xl mx-auto">
+            <KPICard title="Totale Klanten" value="450" change="28" icon={Building2} />
+            <KPICard title="Actieve Contracten" value="398" change="22" icon={FileText} />
+          </div>
+
+          <div className="max-w-7xl mx-auto p-4 flex gap-4">
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6 flex-1"><h2 className="text-lg font-semibold text-gray-900 mb-4">Klanten per Sector</h2><ResponsiveContainer width="100%" height={350}><Treemap data={klantensectorData} dataKey="value" stroke="#fff" fill="#8884d8" content={({ x, y, width, height, value, name, color }) => <g><rect x={x} y={y} width={width} height={height} style={{ fill: color, stroke: '#fff', strokeWidth: 2 }} /><text x={x + width / 2} y={y + height / 2 - 7} textAnchor="middle" fill="#fff" fontSize={12} fontWeight="bold">{name}</text><text x={x + width / 2} y={y + height / 2 + 10} textAnchor="middle" fill="#fff" fontSize={11}>{value}</text></g>} /></ResponsiveContainer></div>
+
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6 flex-1"><h2 className="text-lg font-semibold text-gray-900 mb-4">Uitzendkrachten per Paritair Comité</h2><ResponsiveContainer width="100%" height={350}><Treemap data={paritaireComiteData} dataKey="value" stroke="#fff" fill="#8884d8" content={({ x, y, width, height, value, name, color }) => <g><rect x={x} y={y} width={width} height={height} style={{ fill: color, stroke: '#fff', strokeWidth: 2 }} /><text x={x + width / 2} y={y + height / 2 - 7} textAnchor="middle" fill="#fff" fontSize={12} fontWeight="bold">{name}</text><text x={x + width / 2} y={y + height / 2 + 10} textAnchor="middle" fill="#fff" fontSize={11}>{value}</text></g>} /></ResponsiveContainer></div>
+          </div>
+
+          <div className="max-w-7xl mx-auto p-4">
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6"><h2 className="text-lg font-semibold text-gray-900 mb-4">Top Klanten</h2><table className="w-full"><thead><tr className="border-b border-gray-200"><th className="text-left py-2 px-3 text-sm font-semibold text-gray-900">Klant</th><th className="text-right py-2 px-3 text-sm font-semibold text-gray-900">Aantal Uitzendkrachten</th></tr></thead><tbody>{klanteLijst.map((klant) => <tr key={klant.naam} className="border-b border-gray-100 hover:bg-gray-50"><td className="py-3 px-3 text-sm text-gray-900">{klant.naam}</td><td className="py-3 px-3 text-sm font-semibold text-gray-900 text-right">{klant.uitzendkrachten}</td></tr>)}</tbody><tfoot><tr className="border-t-2 border-gray-300 bg-gray-50"><td className="py-3 px-3 text-sm font-bold text-gray-900">Totaal</td><td className="py-3 px-3 text-sm font-bold text-gray-900 text-right">561</td></tr></tfoot></table></div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
